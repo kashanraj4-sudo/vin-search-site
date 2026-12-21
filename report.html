@@ -294,7 +294,7 @@
           setText('title-status-badge', 'Unknown / Not Connected');
           const tbody = document.getElementById('brands-tbody');
           if (tbody) {
-            tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-slate-500">Not reported by connected feed. Deploy <code>/api/vehicle-report.js</code> to load title brands.</td></tr>';
+tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-slate-500">No title brand records reported by the connected feed.</td></tr>';
           }
           setText('val-trade-in', 'N/A');
           setText('val-private-party', 'N/A');
@@ -442,8 +442,7 @@
       setText('report-id', `VS-${activeVin.slice(-4)}-2026`);
 
       // Fetch premium data (title brands, valuation, auction photos) from Netlify Function
-      fetch(`/api/vehicle-report
-      ?vin=${encodeURIComponent(activeVin)}`)
+      fetch(`/api/vehicle-report?vin=${encodeURIComponent(activeVin)}`)
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => renderPremiumData(data))
         .catch(() => renderPremiumData(null));
