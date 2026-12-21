@@ -294,7 +294,7 @@
           setText('title-status-badge', 'Unknown / Not Connected');
           const tbody = document.getElementById('brands-tbody');
           if (tbody) {
-            tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-slate-500">Not reported by connected feed. Deploy <code>netlify/functions/vehicle-report.js</code> to load title brands.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-slate-500">Not reported by connected feed. Deploy <code>/api/vehicle-report.js</code> to load title brands.</td></tr>';
           }
           setText('val-trade-in', 'N/A');
           setText('val-private-party', 'N/A');
