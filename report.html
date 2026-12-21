@@ -442,7 +442,8 @@
       setText('report-id', `VS-${activeVin.slice(-4)}-2026`);
 
       // Fetch premium data (title brands, valuation, auction photos) from Netlify Function
-      fetch(`/.netlify/functions/vehicle-report?vin=${encodeURIComponent(activeVin)}`)
+      fetch(`/api/vehicle-report
+      ?vin=${encodeURIComponent(activeVin)}`)
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => renderPremiumData(data))
         .catch(() => renderPremiumData(null));
