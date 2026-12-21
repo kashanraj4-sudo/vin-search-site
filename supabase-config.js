@@ -1,0 +1,4 @@
+window.supabaseClient = window.supabase.createClient(
+  "https://qozwrxeqhdyvtwibosaz.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFvendyeGVxaGR5dnR3aWJvc2F6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3OTk2OTcsImV4cCI6MjExMzM3NTY5N30.i0PXP8NF5Dolvs70YZGA0qKdtGkIhKSwKR4HPoHCTA4"
+);

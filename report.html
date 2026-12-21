@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vehicle History Report - VINSearchUS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      body { background: #fff !important; padding: 0 !important; }
+      .page-break { break-before: page; page-break-before: always; }
+      .keep-together { break-inside: avoid; page-break-inside: avoid; }
+      h2, h3 { break-after: avoid; page-break-after: avoid; }
+      thead { display: table-header-group; }
+      .print-footer { position: fixed; bottom: 0; left: 0; right: 0; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 py-8 px-4">
+
+  <div class="max-w-4xl mx-auto">
+    <!-- Top Action Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6 print:hidden">
+      <a href="dashboard.html" class="text-sm font-semibold text-blue-700 hover:underline">
+        ← Back to Dashboard
+      </a>
+      <div class="flex items-center gap-2">
+        <span id="api-status" class="text-xs text-slate-500">Loading live NHTSA data…</span>
+        <button
+          onclick="window.print()"
+          class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg"
+        >
+          Print / Save PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Report Sheet -->
+    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-10 print:border-0 print:shadow-none print:rounded-none">
+      <!-- Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-6 gap-4 keep-together">
+        <div>
+          <div class="text-xl font-bold text-blue-900">VINSearchUS</div>
+          <p class="text-xs text-slate-500 mt-0.5">Extended Vehicle History &amp; Safety Report</p>
+        </div>
+        <div class="text-xs text-slate-500 sm:text-right">
+          <p>Report ID: <span id="report-id" class="font-semibold text-slate-800">VS-5482-2020</span></p>
+          <p>Generated: <span id="report-date">Dec 21, 2026</span></p>
+          <p class="mt-0.5">Data Source: <span id="premium-source" class="font-semibold text-slate-700">Checking…</span></p>
+        </div>
+      </div>
+
+      <!-- Vehicle Overview -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 py-6 border-b border-slate-200 items-center keep-together">
+        <div id="report-image-box" class="bg-slate-900 rounded-xl overflow-hidden h-40 flex items-center justify-center">
+          <img
+            id="report-image"
+            src="https://placehold.co/600x400/1e293b/ffffff?text=2020+Toyota+RAV4+XLE"
+            alt="2020 Toyota RAV4 XLE"
+            class="w-full h-full object-cover"
+          />
+        </div>
+        <div class="sm:col-span-2">
+          <h1 id="report-title" class="text-2xl font-bold text-slate-900">2020 Toyota RAV4 XLE</h1>
+          <p class="text-sm text-slate-500 mt-1">VIN: <span id="report-vin" class="font-semibold text-slate-800">2T3F1RFVSLC095482</span></p>
+          <div class="grid grid-cols-2 gap-x-6 gap-y-2 mt-4 text-xs">
+            <div class="flex justify-between"><span class="text-slate-500">Engine:</span><span id="report-engine" class="font-semibold">2.5L 4-Cylinder</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Transmission:</span><span id="report-transmission" class="font-semibold">Automatic</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Drive Type:</span><span id="report-drive" class="font-semibold">AWD</span></div>
+            <div class="flex justify-between"><span class="text-slate-500">Fuel Type:</span><span id="report-fuel" class="font-semibold">Gasoline</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Executive Summary -->
+      <section class="mt-6 keep-together">
+        <h2 class="text-base font-bold text-slate-900 mb-3">1. Executive Summary</h2>
+        <div id="summary-banner" class="bg-green-50 border border-green-200 text-green-800 rounded-xl px-4 py-3 text-sm font-medium mb-4">
+          ✓ Initial check ready — review live recalls, title brands, valuation, and complaints below before purchase.
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="border border-slate-200 rounded-xl p-3">
+            <p class="text-xs font-semibold text-slate-800">Accident History</p>
+            <p class="text-[11px] text-slate-600 mt-1">No provider feed linked</p>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3">
+            <p class="text-xs font-semibold text-slate-800">Title Records</p>
+            <p id="kpi-title-status" class="text-[11px] font-semibold text-slate-700 mt-1">Checking…</p>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3">
+            <p class="text-xs font-semibold text-slate-800">Recalls (NHTSA)</p>
+            <p id="kpi-recalls" class="text-[11px] font-semibold text-amber-700 mt-1">Checking…</p>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-3">
+            <p class="text-xs font-semibold text-slate-800">Complaints (NHTSA)</p>
+            <p id="kpi-complaints" class="text-[11px] font-semibold text-slate-700 mt-1">Checking…</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Extended Specifications -->
+      <section class="mt-8 keep-together">
+        <h2 class="text-base font-bold text-slate-900 mb-3">2. Extended Vehicle Specifications (vPIC)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs border border-slate-200 rounded-xl p-4 bg-slate-50/60" id="specs-grid">
+          <div class="flex justify-between border-b border-slate-200/70 pb-1.5"><span class="text-slate-500">Make / Model</span><span id="spec-make-model" class="font-semibold">—</span></div>
+          <div class="flex justify-between border-b border-slate-200/70 pb-1.5"><span class="text-slate-500">Model Year / Trim</span><span id="spec-year-trim" class="font-semibold">—</span></div>
+          <div class="flex justify-between border-b border-slate-200/70 pb-1.5"><span class="text-slate-500">Body Class</span><span id="spec-body" class="font-semibold">—</span></div>
+          <div class="flex justify-between border-b border-slate-200/70 pb-1.5"><span class="text-slate-500">Vehicle Type</span><span id="spec-type" class="font-semibold">—</span></div>
+          <div class="flex justify-between border-b border-slate-200/70 pb-1.5"><span class="text-slate-500">Plant Location</span><span id="spec-plant" class="font-semibold">—</span></div>
+          <div class="flex justify-between border-b border-slate-200/70 pb-1.5"><span class="text-slate-500">Doors / GVWR</span><span id="spec-doors-gvwr" class="font-semibold">—</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">ABS / ESC</span><span id="spec-safety-tech" class="font-semibold">—</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Fuel Economy Feed</span><span class="font-semibold text-slate-600">Add EPA / Fuel API</span></div>
+        </div>
+      </section>
+
+      <!-- Title Brands & Status -->
+      <section class="mt-8 keep-together">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-base font-bold text-slate-900">3. Title &amp; Brand Status</h2>
+          <span id="title-status-badge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+            Checking…
+          </span>
+        </div>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-slate-50 text-xs text-slate-500 uppercase border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5">Brand / Flag</th>
+                <th class="px-4 py-2.5">State</th>
+                <th class="px-4 py-2.5">Date Reported</th>
+                <th class="px-4 py-2.5">Source</th>
+              </tr>
+            </thead>
+            <tbody id="brands-tbody" class="divide-y divide-slate-100">
+              <tr><td colspan="4" class="px-4 py-3 text-slate-500">Loading title brand records…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Market Valuation -->
+      <section class="mt-8 keep-together">
+        <h2 class="text-base font-bold text-slate-900 mb-3">4. Market Valuation Estimate</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/70">
+            <p class="text-xs font-semibold text-slate-500 uppercase">Trade-In Value</p>
+            <p id="val-trade-in" class="text-xl font-bold text-slate-900 mt-1">—</p>
+          </div>
+          <div class="border border-blue-200 rounded-xl p-4 bg-blue-50/70">
+            <p class="text-xs font-semibold text-blue-700 uppercase">Private Party</p>
+            <p id="val-private-party" class="text-xl font-bold text-blue-900 mt-1">—</p>
+          </div>
+          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/70">
+            <p class="text-xs font-semibold text-slate-500 uppercase">Dealer Retail</p>
+            <p id="val-dealer-retail" class="text-xl font-bold text-slate-900 mt-1">—</p>
+          </div>
+        </div>
+        <p id="val-note" class="text-xs text-slate-500 mt-2">
+          Valuation estimates adjust based on mileage, trim, location, and title brand status.
+        </p>
+      </section>
+
+      <!-- Salvage / Auction Photo Gallery -->
+      <section class="mt-8 page-break">
+        <h2 class="text-base font-bold text-slate-900 mb-3">5. Salvage &amp; Auction Photo Gallery</h2>
+        <div id="photos-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          <p class="text-xs text-slate-500 col-span-full">Checking historical auction/salvage images…</p>
+        </div>
+      </section>
+
+      <!-- Recalls Section -->
+      <section class="mt-8 page-break">
+        <h2 class="text-base font-bold text-slate-900 mb-3">6. NHTSA Recalls &amp; Safety Campaigns</h2>
+        <div id="recalls-container" class="space-y-3 text-xs sm:text-sm">
+          <p class="text-slate-500">Loading recall campaigns…</p>
+        </div>
+      </section>
+
+      <!-- Complaints Section -->
+      <section class="mt-8 keep-together">
+        <h2 class="text-base font-bold text-slate-900 mb-3">7. Owner Complaints Overview (NHTSA)</h2>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-slate-50 text-xs text-slate-500 uppercase border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-2.5">Component</th>
+                <th class="px-4 py-2.5">Count</th>
+                <th class="px-4 py-2.5">Sample Summary</th>
+              </tr>
+            </thead>
+            <tbody id="complaints-tbody" class="divide-y divide-slate-100">
+              <tr><td colspan="3" class="px-4 py-3 text-slate-500">Loading complaints…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Detailed History -->
+      <section class="mt-8 keep-together">
+        <h2 class="text-base font-bold text-slate-900 mb-3">8. Recorded Event Timeline</h2>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-xs text-slate-500 uppercase border-b border-slate-200">
+              <tr>
+                <th class="px-4 py-3">Date</th>
+                <th class="px-4 py-3">Event</th>
+                <th class="px-4 py-3">Location</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+              <tr><td class="px-4 py-3 text-slate-600">03/12/2020</td><td class="px-4 py-3 font-medium">Vehicle sold</td><td class="px-4 py-3 text-slate-600">Texas, USA</td></tr>
+              <tr><td class="px-4 py-3 text-slate-600">06/14/2021</td><td class="px-4 py-3 font-medium">Service record</td><td class="px-4 py-3 text-slate-600">California, USA</td></tr>
+              <tr><td class="px-4 py-3 text-slate-600">11/03/2022</td><td class="px-4 py-3 font-medium">Minor accident (minor damage)</td><td class="px-4 py-3 text-slate-600">Arizona, USA</td></tr>
+              <tr><td class="px-4 py-3 text-slate-600">05/18/2023</td><td class="px-4 py-3 font-medium">Service record</td><td class="px-4 py-3 text-slate-600">Nevada, USA</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Pre-Purchase Checklist -->
+      <section class="mt-8 keep-together">
+        <h2 class="text-base font-bold text-slate-900 mb-3">9. Pre-Purchase Inspection Checklist</h2>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-4 list-disc list-inside">
+          <li>Confirm open NHTSA recalls are repaired by an authorized dealer.</li>
+          <li>Run a full OBD-II diagnostic scan for pending/stored DTC codes.</li>
+          <li>Inspect underbody for fluid leaks, frame rust, or uneven tire wear.</li>
+          <li>Verify VIN matches on dashboard, door jamb sticker, and title.</li>
+        </ul>
+      </section>
+
+      <div class="mt-8 pt-4 border-t border-slate-100 flex justify-between text-xs text-slate-400 print-footer">
+        <span>Report provided by VINSearchUS.com — Public safety data is informational; verify title &amp; inspection separately.</span>
+        <span>VINSearchUS Report</span>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const urlVin = (params.get('vin') || '').trim().toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g, '');
+
+      const setText = (id, val, fallback = 'Not available') => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const cleaned = val == null ? '' : String(val).trim();
+        el.textContent = cleaned || fallback;
+      };
+
+      const renderImageFallback = (label) => {
+        const box = document.getElementById('report-image-box');
+        const img = document.getElementById('report-image');
+        if (!box) return;
+        if (img) img.style.display = 'none';
+        let labelEl = box.querySelector('[data-report-fallback]');
+        if (!labelEl) {
+          labelEl = document.createElement('div');
+          labelEl.setAttribute('data-report-fallback', 'true');
+          labelEl.className = 'text-white text-base font-bold px-4 text-center';
+          box.appendChild(labelEl);
+        }
+        labelEl.textContent = label;
+      };
+
+      const applyVehicle = (v) => {
+        if (!v || !v.vin) return;
+        const title = v.title || [v.year, v.make, v.model].filter(Boolean).join(' ') || v.vin;
+        setText('report-title', title, v.vin);
+        setText('report-vin', v.vin);
+        setText('report-engine', v.engine);
+        setText('report-transmission', v.transmission);
+        setText('report-drive', v.driveType);
+        setText('report-fuel', v.fuelType);
+        setText('report-id', `VS-${v.vin.slice(-4)}-${v.year || '2026'}`);
+        setText('report-date', new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }));
+        document.title = `${title} Report - VINSearchUS`;
+
+        const img = document.getElementById('report-image');
+        if (img) {
+          img.alt = title;
+          img.onerror = () => renderImageFallback(title);
+          img.src = `https://placehold.co/600x400/1e293b/ffffff?text=${encodeURIComponent(title)}`;
+        }
+      };
+
+      const renderPremiumData = (payload) => {
+        const report = payload?.report;
+        const source = payload?.source || 'unavailable';
+        setText('premium-source', source.toUpperCase());
+
+        if (!report) {
+          setText('kpi-title-status', 'Not reported');
+          setText('title-status-badge', 'Unknown / Not Connected');
+          const tbody = document.getElementById('brands-tbody');
+          if (tbody) {
+            tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-slate-500">Not reported by connected feed. Deploy <code>netlify/functions/vehicle-report.js</code> to load title brands.</td></tr>';
+          }
+          setText('val-trade-in', 'N/A');
+          setText('val-private-party', 'N/A');
+          setText('val-dealer-retail', 'N/A');
+          const photosBox = document.getElementById('photos-container');
+          if (photosBox) {
+            photosBox.innerHTML = '<div class="col-span-full border border-slate-200 rounded-xl p-4 text-xs text-slate-500">No historical auction/salvage photos available from connected feed.</div>';
+          }
+          return;
+        }
+
+        // Title Status & Brands
+        const status = report.title_status || 'Unknown';
+        setText('kpi-title-status', status);
+        const badge = document.getElementById('title-status-badge');
+        if (badge) {
+          badge.textContent = status;
+          const lower = status.toLowerCase();
+          if (lower.includes('salvage') || lower.includes('flood') || lower.includes('junk')) {
+            badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200';
+          } else if (lower.includes('rebuilt') || lower.includes('verify')) {
+            badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+          } else {
+            badge.className = 'inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-50 text-green-700 border border-green-200';
+          }
+        }
+
+        const flags = Array.isArray(report.brand_flags) ? report.brand_flags : [];
+        const tbody = document.getElementById('brands-tbody');
+        if (tbody) {
+          if (!flags.length) {
+            tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-3 text-slate-500">No title brand flags returned by connected feed.</td></tr>';
+          } else {
+            tbody.innerHTML = flags.map((f) => `
+              <tr>
+                <td class="px-4 py-2.5 font-medium text-slate-900">${f.brand || 'Flag'}</td>
+                <td class="px-4 py-2.5 text-slate-600">${f.state || '—'}</td>
+                <td class="px-4 py-2.5 text-slate-600">${f.date || '—'}</td>
+                <td class="px-4 py-2.5 text-slate-600">${f.source || 'Provider Feed'}</td>
+              </tr>
+            `).join('');
+          }
+        }
+
+        // Market Valuation
+        const mv = report.market_value || {};
+        setText('val-trade-in', mv.trade_in, '—');
+        setText('val-private-party', mv.private_party, '—');
+        setText('val-dealer-retail', mv.dealer_retail, '—');
+        if (mv.note) setText('val-note', mv.note);
+
+        // Salvage / Auction Photos
+        const photos = Array.isArray(report.auction_photos) ? report.auction_photos : [];
+        const photosBox = document.getElementById('photos-container');
+        if (photosBox) {
+          if (!photos.length) {
+            photosBox.innerHTML = '<div class="col-span-full border border-slate-200 rounded-xl p-4 text-xs text-slate-500">No auction or salvage photos reported for this VIN.</div>';
+          } else {
+            photosBox.innerHTML = photos.slice(0, 12).map((p) => `
+              <figure class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50 keep-together">
+                <img
+                  src="${p.url}"
+                  alt="${p.caption || 'Auction photo'}"
+                  loading="lazy"
+                  onerror="this.closest('figure').style.display='none'"
+                  class="w-full h-40 object-cover bg-slate-200"
+                />
+                <figcaption class="p-2.5 text-[11px] text-slate-600">
+                  <p class="font-semibold text-slate-800">${p.caption || 'Historical Listing Image'}</p>
+                  ${p.date ? `<p class="text-slate-500 mt-0.5">Date: ${p.date}</p>` : ''}
+                </figcaption>
+              </figure>
+            `).join('');
+          }
+        }
+      };
+
+      const renderRecalls = (results = []) => {
+        const box = document.getElementById('recalls-container');
+        const kpi = document.getElementById('kpi-recalls');
+        if (!box) return;
+        if (!results.length) {
+          if (kpi) kpi.textContent = '0 recalls found';
+          box.innerHTML = '<div class="border border-slate-200 rounded-xl p-4 text-slate-600">No NHTSA recall campaigns returned for this vehicle/year.</div>';
+          return;
+        }
+        if (kpi) kpi.textContent = `${results.length} campaign(s)`;
+        box.innerHTML = results.slice(0, 8).map((r) => `
+          <div class="border border-amber-200 bg-amber-50/50 rounded-xl p-4 keep-together">
+            <div class="flex flex-wrap justify-between gap-2 font-semibold text-slate-900">
+              <span>${r.Component || 'Component'}</span>
+              <span class="text-xs text-amber-800">Campaign: ${r.NHTSACampaignNumber || 'N/A'}</span>
+            </div>
+            <p class="text-slate-700 mt-1.5">${r.Summary || 'No summary provided.'}</p>
+            ${r.Remedy ? `<p class="text-xs text-slate-600 mt-2"><span class="font-semibold">Remedy:</span> ${r.Remedy}</p>` : ''}
+          </div>
+        `).join('');
+      };
+
+      const renderComplaints = (results = []) => {
+        const tbody = document.getElementById('complaints-tbody');
+        const kpi = document.getElementById('kpi-complaints');
+        if (!tbody) return;
+        if (!results.length) {
+          if (kpi) kpi.textContent = '0 complaints';
+          tbody.innerHTML = '<tr><td colspan="3" class="px-4 py-3 text-slate-500">No NHTSA complaints returned.</td></tr>';
+          return;
+        }
+        if (kpi) kpi.textContent = `${results.length} record(s)`;
+        const grouped = new Map();
+        for (const c of results) {
+          const comp = (c.components || 'General').trim();
+          const entry = grouped.get(comp) || { count: 0, summary: c.summary || '' };
+          entry.count += 1;
+          grouped.set(comp, entry);
+        }
+        const rows = Array.from(grouped.entries()).sort((a, b) => b[1].count - a[1].count).slice(0, 8);
+        tbody.innerHTML = rows.map(([comp, info]) => `
+          <tr>
+            <td class="px-4 py-2.5 font-medium text-slate-900">${comp}</td>
+            <td class="px-4 py-2.5 text-slate-700">${info.count}</td>
+            <td class="px-4 py-2.5 text-slate-600">${(info.summary || '').slice(0, 160)}${(info.summary || '').length > 160 ? '…' : ''}</td>
+          </tr>
+        `).join('');
+      };
+
+      let activeVin = urlVin;
+      try {
+        const saved = JSON.parse(localStorage.getItem('vinsearchus_last_vehicle') || 'null');
+        if (saved && saved.vin && (!urlVin || saved.vin.toUpperCase() === urlVin)) {
+          activeVin = saved.vin.toUpperCase();
+          applyVehicle(saved);
+        }
+      } catch (_) {}
+
+      if (!activeVin || activeVin.length !== 17) {
+        setText('api-status', 'Sample mode (pass ?vin=17CHARS for live NHTSA data)');
+        renderRecalls([]);
+        renderComplaints([]);
+        renderPremiumData(null);
+        return;
+      }
+
+      setText('report-vin', activeVin);
+      setText('report-id', `VS-${activeVin.slice(-4)}-2026`);
+
+      // Fetch premium data (title brands, valuation, auction photos) from Netlify Function
+      fetch(`/.netlify/functions/vehicle-report?vin=${encodeURIComponent(activeVin)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => renderPremiumData(data))
+        .catch(() => renderPremiumData(null));
+
+      // Fetch free NHTSA data
+      fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${activeVin}?format=json`)
+        .then((r) => r.json())
+        .then(async (data) => {
+          const car = data?.Results?.[0] || {};
+          const year = (car.ModelYear || '').trim();
+          const make = (car.Make || '').trim();
+          const model = (car.Model || '').trim();
+          const engine = [
+            car.DisplacementL ? `${car.DisplacementL}L` : '',
+            car.EngineCylinders ? `${car.EngineCylinders}-Cylinder` : ''
+          ].filter(Boolean).join(' ') || (car.EngineModel || '').trim();
+
+          applyVehicle({
+            vin: activeVin,
+            year,
+            make,
+            model,
+            title: [year, make, model, (car.Trim || '').trim()].filter(Boolean).join(' ').trim(),
+            engine,
+            transmission: (car.TransmissionStyle || '').trim(),
+            driveType: (car.DriveType || '').trim(),
+            fuelType: (car.FuelTypePrimary || '').trim()
+          });
+
+          setText('spec-make-model', [make, model].filter(Boolean).join(' '));
+          setText('spec-year-trim', [year, (car.Trim || '').trim()].filter(Boolean).join(' '));
+          setText('spec-body', car.BodyClass);
+          setText('spec-type', car.VehicleType);
+          setText('spec-plant', [car.PlantCity, car.PlantState, car.PlantCountry].filter(Boolean).join(', '));
+          setText('spec-doors-gvwr', [car.Doors ? `${car.Doors} doors` : '', car.GVWR].filter(Boolean).join(' / '));
+          setText('spec-safety-tech', [car.ABS, car.ESC].filter(Boolean).join(' / '));
+
+          if (!make || !model || !year) {
+            setText('api-status', 'Decoded VIN (recalls/complaints need year, make, model)');
+            return;
+          }
+
+          const q = `make=${encodeURIComponent(make)}&model=${encodeURIComponent(model)}&modelYear=${encodeURIComponent(year)}`;
+          const [recRes, cmpRes] = await Promise.allSettled([
+            fetch(`https://api.nhtsa.gov/recalls/recallsByVehicle?${q}`).then((r) => r.json()),
+            fetch(`https://api.nhtsa.gov/complaints/complaintsByVehicle?${q}`).then((r) => r.json())
+          ]);
+
+          renderRecalls(recRes.status === 'fulfilled' ? recRes.value?.results : []);
+          renderComplaints(cmpRes.status === 'fulfilled' ? cmpRes.value?.results : []);
+          setText('api-status', 'Live NHTSA vPIC + Recalls + Complaints loaded');
+        })
+        .catch((err) => {
+          console.error('Report decode error:', err);
+          setText('api-status', 'Could not load all live feeds');
+        });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIN Search Results - VINSearchUS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+  <!-- Navbar -->
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="index.html" class="text-xl font-bold text-blue-900">VINSearchUS</a>
+      <nav class="hidden md:flex gap-6 text-sm font-medium text-slate-600">
+        <a href="index.html" class="hover:text-blue-700">Home</a>
+        <a href="results.html" class="text-blue-700 font-semibold">VIN Check</a>
+        <a href="index.html#pricing" class="hover:text-blue-700">Pricing</a>
+        <a href="index.html#contact" class="hover:text-blue-700">Contact</a>
+      </nav>
+      <a href="index.html#pricing" class="bg-blue-600 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-blue-700">
+        Get Report
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-10">
+    <!-- Top Heading & Valid Badge -->
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-slate-900">Vehicle Information</h1>
+      <span id="vin-badge" class="inline-flex items-center gap-1.5 mt-2 bg-green-100 text-green-700 text-xs font-semibold px-3 py-1 rounded-full">
+        ✓ Valid VIN
+      </span>
+    </div>
+
+    <!-- Vehicle Card -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+
+        <!-- Left Side: Car Image & Thumbnails -->
+        <div>
+          <div id="vehicle-image-box" class="bg-slate-900 rounded-xl overflow-hidden h-64 sm:h-72 flex items-center justify-center relative">
+            <img
+              id="vehicle-image"
+              src="https://placehold.co/600x400/0f172a/ffffff?text=2020+Toyota+RAV4+XLE"
+              alt="2020 Toyota RAV4 XLE"
+              class="w-full h-full object-cover"
+            />
+          </div>
+          <p id="photo-caption" class="text-[11px] text-slate-400 mt-2">
+            Representative vehicle photo (verify exact trim/listing photos).
+          </p>
+
+          <!-- Thumbnails -->
+          <div id="vehicle-thumbnails" class="grid grid-cols-4 gap-2 mt-2.5">
+            <button type="button" data-thumb-index="0" class="h-14 rounded-lg bg-slate-900 border-2 border-blue-600 overflow-hidden flex items-center justify-center text-[10px] font-semibold text-white">
+              Photo 1
+            </button>
+            <button type="button" data-thumb-index="1" class="h-14 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center text-[10px] font-semibold text-slate-600 hover:border-blue-400">
+              Angle 2
+            </button>
+            <button type="button" data-thumb-index="2" class="h-14 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center text-[10px] font-semibold text-slate-600 hover:border-blue-400">
+              Specs
+            </button>
+            <button type="button" data-thumb-index="3" class="h-14 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center text-[10px] font-semibold text-slate-600 hover:border-blue-400">
+              VIN Card
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Side: Specs Table -->
+        <div>
+          <h2 id="vehicle-title" class="text-xl font-bold text-slate-900">2020 Toyota RAV4 XLE</h2>
+          <div class="mt-4 divide-y divide-slate-100 text-sm">
+            <div class="py-2.5 flex justify-between">
+              <span class="text-slate-500">VIN</span>
+              <span id="spec-vin" class="font-semibold text-slate-900">2T3F1RFVSLC095482</span>
+            </div>
+            <div class="py-2.5 flex justify-between">
+              <span class="text-slate-500">Make</span>
+              <span id="spec-make" class="font-semibold text-slate-900">Toyota</span>
+            </div>
+            <div class="py-2.5 flex justify-between">
+              <span class="text-slate-500">Model</span>
+              <span id="spec-model" class="font-semibold text-slate-900">RAV4</span>
+            </div>
+            <div class="py-2.5 flex justify-between">
+              <span class="text-slate-500">Year</span>
+              <span id="spec-year" class="font-semibold text-slate-900">2020</span>
+            </div>
+            <div class="py-2.5 flex justify-between">
+              <span class="text-slate-500">Trim</span>
+              <span id="spec-trim" class="font-semibold text-slate-900">XLE</span>
+            </div>
+            <div class="py-2.5 flex justify-between">
+              <span class="text-slate-500">Engine</span>
+              <span id="spec-engine" class="font-semibold text-slate-900">2.5L 4-Cylinder</span>
+            </div>
+            <div class="py-2.5 flex justify-between">
+              <span class="text-slate-500">Drive Type</span>
+              <span id="spec-drive" class="font-semibold text-slate-900">AWD</span>
+            </div>
+            <div class="py-2.5 flex justify-between">
+              <span class="text-slate-500">Fuel Type</span>
+              <span id="spec-fuel" class="font-semibold text-slate-900">Gasoline</span>
+            </div>
+          </div>
+
+          <a id="get-report-cta" href="index.html#pricing" class="mt-6 block w-full text-center bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg text-sm">
+            Get Full Vehicle History Report
+          </a>
+        </div>
+      </div>
+
+      <!-- You can also check strip -->
+      <div class="mt-8 pt-6 border-t border-slate-100">
+        <p class="text-sm font-semibold text-slate-700 mb-4">You can also check:</p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 text-center text-xs font-medium text-slate-700">
+          <div class="bg-slate-50 border border-slate-200 rounded-lg py-3 px-2">Accident History</div>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg py-3 px-2">Title Records</div>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg py-3 px-2">Odometer</div>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg py-3 px-2">Theft Records</div>
+          <div class="bg-slate-50 border border-slate-200 rounded-lg py-3 px-2">Recall Information</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Back Link -->
+    <div class="mt-6">
+      <a href="index.html" class="text-sm text-blue-600 hover:underline font-medium">← Back to Search</a>
+    </div>
+  </main>
+
+  <script>
+    (async function () {
+      const searchParams = new URLSearchParams(window.location.search);
+      const rawVin = (searchParams.get('vin') || '').trim().toUpperCase();
+      const match = rawVin.match(/[A-HJ-NPR-Z0-9]{17}/);
+      const vin = match ? match[0] : '';
+
+      const badgeEl = document.getElementById('vin-badge');
+      const titleEl = document.getElementById('vehicle-title');
+      const imageEl = document.getElementById('vehicle-image');
+      const imageBoxEl = document.getElementById('vehicle-image-box');
+      const thumbsBoxEl = document.getElementById('vehicle-thumbnails');
+      const captionEl = document.getElementById('photo-caption');
+
+      const setSpecValue = (id, value, fallback = 'Not available') => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const cleaned = value == null ? '' : String(value).trim();
+        el.textContent = cleaned || fallback;
+      };
+
+      const ensureFallbackEl = () => {
+        if (!imageBoxEl) return null;
+        let labelEl = imageBoxEl.querySelector('[data-vin-fallback]');
+        if (!labelEl) {
+          labelEl = document.createElement('div');
+          labelEl.setAttribute('data-vin-fallback', 'true');
+          labelEl.className = 'text-white px-5 text-center';
+          imageBoxEl.appendChild(labelEl);
+        }
+        return labelEl;
+      };
+
+      const renderImageFallback = (headline, subtitle = '') => {
+        if (imageEl) imageEl.style.display = 'none';
+        const labelEl = ensureFallbackEl();
+        if (!labelEl) return;
+        labelEl.innerHTML = `
+          <div class="text-xl font-bold tracking-tight">${headline}</div>
+          ${subtitle ? `<div class="text-xs text-slate-300 mt-1.5 tracking-wider">${subtitle}</div>` : ''}
+        `;
+        labelEl.style.display = 'block';
+      };
+
+      const showPhotoUrl = (url, altText) => {
+        if (!imageEl || !imageBoxEl) return;
+        const labelEl = imageBoxEl.querySelector('[data-vin-fallback]');
+        if (labelEl) labelEl.style.display = 'none';
+        imageEl.style.display = 'block';
+        imageEl.alt = altText;
+        imageEl.src = url;
+      };
+
+      const fetchVehiclePhotos = async (vehicle) => {
+        const cacheKey = `vinsearchus_photos_${vehicle.vin}`;
+        const queries = [
+          [vehicle.year, vehicle.make, vehicle.model, 'car'].filter(Boolean).join(' '),
+          [vehicle.make, vehicle.model, 'automobile'].filter(Boolean).join(' ')
+        ].filter(Boolean);
+
+        try {
+          const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+          if (Array.isArray(cached) && cached.length > 0) return cached;
+        } catch (_) {}
+
+        const urls = [];
+        for (const q of queries) {
+          try {
+            const api = `https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=4&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url&iiurlwidth=800`;
+            const res = await fetch(api);
+            if (!res.ok) continue;
+            const data = await res.json();
+            const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+            for (const p of pages) {
+              const u = p?.imageinfo?.[0]?.thumburl || p?.imageinfo?.[0]?.url;
+              if (u && !urls.includes(u)) urls.push(u);
+              if (urls.length >= 2) break;
+            }
+            if (urls.length >= 2) break;
+          } catch (_) {}
+        }
+
+        if (urls.length > 0) {
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify(urls));
+          } catch (_) {}
+        }
+        return urls;
+      };
+
+      const wireThumbnails = (vehicle, photoUrls) => {
+        if (!thumbsBoxEl) return;
+        const buttons = [...thumbsBoxEl.querySelectorAll('[data-thumb-index]')];
+
+        const setActive = (idx) => {
+          buttons.forEach((btn, i) => {
+            btn.className = i === idx
+              ? 'h-14 rounded-lg bg-slate-900 border-2 border-blue-600 overflow-hidden flex items-center justify-center text-[10px] font-semibold text-white'
+              : 'h-14 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center text-[10px] font-semibold text-slate-600 hover:border-blue-400';
+          });
+        };
+
+        buttons.forEach((btn, idx) => {
+          if (photoUrls[idx]) {
+            btn.innerHTML = `<img src="${photoUrls[idx]}" alt="${vehicle.title}" class="w-full h-full object-cover" />`;
+          }
+          btn.onclick = () => {
+            setActive(idx);
+            if (photoUrls[idx]) {
+              showPhotoUrl(photoUrls[idx], vehicle.title);
+              if (captionEl) captionEl.textContent = 'Representative vehicle photo (verify exact trim/listing photos).';
+            } else if (idx === 2) {
+              renderImageFallback(vehicle.engine || 'Specs Unavailable', `${vehicle.driveType || ''} • ${vehicle.fuelType || ''}`.trim());
+              if (captionEl) captionEl.textContent = 'Powertrain summary from NHTSA vPIC.';
+            } else {
+              renderImageFallback(vehicle.title, `VIN: ${vehicle.vin}`);
+              if (captionEl) captionEl.textContent = 'Verified VIN card.';
+            }
+          };
+        });
+      };
+
+      const loadVehicleMedia = async (vehicle) => {
+        if (imageEl) {
+          imageEl.onerror = () => renderImageFallback(vehicle.title, `VIN: ${vehicle.vin}`);
+        }
+        const photoUrls = await fetchVehiclePhotos(vehicle);
+        if (photoUrls.length > 0) {
+          showPhotoUrl(photoUrls[0], vehicle.title);
+        } else {
+          renderImageFallback(vehicle.title, `VIN: ${vehicle.vin}`);
+        }
+        wireThumbnails(vehicle, photoUrls);
+      };
+
+      if (!vin) {
+        if (badgeEl) {
+          badgeEl.className = 'inline-flex items-center gap-1.5 mt-2 bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full';
+          badgeEl.textContent = 'Sample Preview (No VIN in URL)';
+        }
+        await loadVehicleMedia({
+          vin: '2T3F1RFVSLC095482',
+          title: '2020 Toyota RAV4 XLE',
+          year: '2020',
+          make: 'Toyota',
+          model: 'RAV4',
+          engine: '2.5L 4-Cylinder',
+          driveType: 'AWD',
+          fuelType: 'Gasoline'
+        });
+        return;
+      }
+
+      if (rawVin !== vin) {
+        window.history.replaceState({}, '', `${window.location.pathname}?vin=${vin}`);
+      }
+
+      setSpecValue('spec-vin', vin);
+      if (badgeEl) {
+        badgeEl.className = 'inline-flex items-center gap-1.5 mt-2 bg-blue-100 text-blue-700 text-xs font-semibold px-3 py-1 rounded-full';
+        badgeEl.textContent = 'Decoding VIN via NHTSA...';
+      }
+
+      try {
+        const res = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${vin}?format=json`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const data = await res.json();
+        const car = data?.Results?.[0];
+        if (!car || !car.Make) {
+          throw new Error('No vehicle data returned');
+        }
+
+        const year = (car.ModelYear || '').trim();
+        const make = (car.Make || '').trim();
+        const model = (car.Model || '').trim();
+        const rawTrim = (car.Trim || '').trim();
+        const trim = rawTrim || 'Standard';
+        const title = [year, make, model, rawTrim].filter(Boolean).join(' ') || vin;
+
+        const displacement = car.DisplacementL ? `${car.DisplacementL}L` : '';
+        const cylinders = car.EngineCylinders ? `${car.EngineCylinders}-Cylinder` : '';
+        const engine = [displacement, cylinders].filter(Boolean).join(' ') || (car.EngineModel || '').trim();
+        const driveType = (car.DriveType || '').trim();
+        const fuelType = (car.FuelTypePrimary || '').trim();
+
+        if (titleEl) titleEl.textContent = title;
+        document.title = `${title} - VINSearchUS`;
+
+        setSpecValue('spec-vin', vin);
+        setSpecValue('spec-make', make);
+        setSpecValue('spec-model', model);
+        setSpecValue('spec-year', year);
+        setSpecValue('spec-trim', trim, 'Standard');
+        setSpecValue('spec-engine', engine);
+        setSpecValue('spec-drive', driveType);
+        setSpecValue('spec-fuel', fuelType);
+
+        if (badgeEl) {
+          badgeEl.className = 'inline-flex items-center gap-1.5 mt-2 bg-green-100 text-green-700 text-xs font-semibold px-3 py-1 rounded-full';
+          badgeEl.textContent = '✓ Valid VIN (NHTSA Verified)';
+        }
+
+        const decodedVehicle = {
+          vin,
+          title,
+          year,
+          make,
+          model,
+          trim,
+          engine,
+          driveType,
+          fuelType,
+          bodyClass: (car.BodyClass || '').trim()
+        };
+
+        localStorage.setItem('vinsearchus_last_vehicle', JSON.stringify(decodedVehicle));
+        await loadVehicleMedia(decodedVehicle);
+      } catch (err) {
+        console.error('VIN decode failed:', err);
+        renderImageFallback(vin);
+        if (badgeEl) {
+          badgeEl.className = 'inline-flex items-center gap-1.5 mt-2 bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full';
+          badgeEl.textContent = '✓ Valid VIN (Fallback Specs)';
+        }
+      }
+    })();
+  </script>
+
+</body>
+</html>

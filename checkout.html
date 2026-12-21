@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Checkout - VINSearchUS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+  <!-- Navbar -->
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="index.html" class="text-xl font-bold text-blue-900">VINSearchUS</a>
+      <nav class="hidden md:flex gap-6 text-sm font-medium text-slate-600">
+        <a href="index.html" class="hover:text-blue-700">Home</a>
+        <a href="results.html" class="hover:text-blue-700">VIN Check</a>
+        <a href="index.html#pricing" class="hover:text-blue-700">Pricing</a>
+        <a href="dashboard.html" class="hover:text-blue-700">Dashboard</a>
+      </nav>
+      <a href="dashboard.html" class="text-sm font-semibold text-blue-600 hover:underline">
+        My Account
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-10">
+    <div class="mb-8">
+      <h1 class="text-2xl font-bold text-slate-900">Secure Checkout</h1>
+      <p class="text-sm text-slate-500 mt-1">Your information is safe and encrypted.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+      <!-- Left: Checkout Form -->
+      <form id="checkout-form" action="dashboard.html" class="lg:col-span-2 space-y-6">
+        <!-- 1. Report Summary -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6">
+          <h2 class="text-sm font-bold text-slate-900 mb-4">1. Your Report</h2>
+          <div class="flex items-center justify-between gap-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
+            <div>
+              <p id="checkout-vehicle-title" class="font-semibold text-slate-900 text-sm">2020 Toyota RAV4 XLE</p>
+              <p id="checkout-vehicle-meta" class="text-xs text-slate-500 mt-0.5">VIN: 2T3F1RFVSLC095482 • Standard Report</p>
+            </div>
+            <a href="index.html#pricing" class="text-xs font-semibold text-blue-600 hover:underline">Change</a>
+          </div>
+        </div>
+
+        <!-- 2. Billing Information -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6">
+          <h2 class="text-sm font-bold text-slate-900 mb-4">2. Billing Information</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Full Name</label>
+              <input id="billing-name" type="text" required placeholder="Muhammad Raza" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 focus:outline-none focus:border-blue-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Email Address</label>
+              <input id="billing-email" type="email" required placeholder="raza@example.com" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 focus:outline-none focus:border-blue-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Phone Number</label>
+              <input id="billing-phone" type="tel" placeholder="+92 300 1234567" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 focus:outline-none focus:border-blue-600" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">City / Country</label>
+              <input id="billing-city" type="text" placeholder="Karachi, Pakistan" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 focus:outline-none focus:border-blue-600" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Payment Method -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6">
+          <h2 class="text-sm font-bold text-slate-900 mb-4">3. Payment Method</h2>
+          <div class="space-y-3 text-sm">
+            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-blue-600 bg-blue-50/40 cursor-pointer">
+              <input type="radio" name="payment" value="Card" checked class="text-blue-600" />
+              <span class="font-medium text-slate-900">Credit / Debit Card</span>
+            </label>
+            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer">
+              <input type="radio" name="payment" value="PayPal" class="text-blue-600" />
+              <span class="font-medium text-slate-900">PayPal</span>
+            </label>
+            <label class="flex items-center gap-3 p-3.5 rounded-xl border border-slate-200 cursor-pointer">
+              <input type="radio" name="payment" value="Bank Transfer" class="text-blue-600" />
+              <span class="font-medium text-slate-900">Bank Transfer</span>
+            </label>
+          </div>
+
+          <button id="complete-order-btn" type="submit" class="mt-6 w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-semibold py-3.5 rounded-xl text-sm">
+            Complete Order
+          </button>
+        </div>
+      </form>
+
+      <!-- Right: Order Summary -->
+      <aside class="bg-white rounded-2xl border border-slate-200 p-6 sticky top-6">
+        <h2 class="text-sm font-bold text-slate-900 mb-4">Order Summary</h2>
+        <div class="pb-4 border-b border-slate-100">
+          <p id="summary-vehicle-title" class="font-semibold text-sm text-slate-900">2020 Toyota RAV4 XLE</p>
+          <p id="summary-vehicle-vin" class="text-xs text-slate-500">VIN: 2T3F1RFVSLC095482</p>
+          <p id="summary-plan-line" class="text-xs text-blue-600 font-medium mt-1">Standard Report — $34.99</p>
+        </div>
+        <div class="py-4 space-y-2 text-sm border-b border-slate-100">
+          <div class="flex justify-between text-slate-600">
+            <span>Subtotal</span>
+            <span id="summary-subtotal">$34.99</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Discount</span>
+            <span>$0.00</span>
+          </div>
+        </div>
+        <div class="pt-4 flex justify-between items-center font-bold text-base text-slate-900">
+          <span>Total</span>
+          <span id="summary-total">$34.99</span>
+        </div>
+        <p class="mt-4 text-xs text-slate-500">
+          🔒 Your payment information is secure and encrypted.
+        </p>
+      </aside>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    (function () {
+      const plans = {
+        basic: { label: 'Basic', name: 'Basic Report', price: '$24.99' },
+        standard: { label: 'Standard', name: 'Standard Report', price: '$34.99' },
+        premium: { label: 'Premium', name: 'Premium Report', price: '$49.99' }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const planKey = (params.get('plan') || 'standard').toLowerCase();
+      const selectedPlan = plans[planKey] || plans.standard;
+      const urlVin = (params.get('vin') || '').trim().toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g, '');
+
+      let vehicle = {
+        vin: '2T3F1RFVSLC095482',
+        title: '2020 Toyota RAV4 XLE'
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem('vinsearchus_last_vehicle') || 'null');
+        if (saved && saved.vin) {
+          vehicle = {
+            vin: String(saved.vin).toUpperCase(),
+            title: saved.title || [saved.year, saved.make, saved.model].filter(Boolean).join(' ') || saved.vin
+          };
+        }
+      } catch (_) {}
+
+      if (urlVin.length === 17 && urlVin !== vehicle.vin) {
+        vehicle = { vin: urlVin, title: urlVin };
+      }
+
+      const setText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+
+      setText('checkout-vehicle-title', vehicle.title);
+      setText('checkout-vehicle-meta', `VIN: ${vehicle.vin} • ${selectedPlan.name}`);
+      setText('summary-vehicle-title', vehicle.title);
+      setText('summary-vehicle-vin', `VIN: ${vehicle.vin}`);
+      setText('summary-plan-line', `${selectedPlan.name} — ${selectedPlan.price}`);
+      setText('summary-subtotal', selectedPlan.price);
+      setText('summary-total', selectedPlan.price);
+
+      async function saveOrderToDB(order, customerName, customerEmail) {
+        if (!window.supabaseClient) {
+          console.warn('Supabase client not initialized.');
+          return;
+        }
+
+        const { error } = await window.supabaseClient
+          .from('orders')
+          .insert([{
+            order_code: order.id,
+            customer_name: customerName,
+            customer_email: customerEmail,
+            vin: order.vin,
+            vehicle_title: order.vehicle,
+            plan: order.plan,
+            price: order.price,
+            status: order.status
+          }]);
+
+        if (error) {
+          console.error('Supabase insert error:', error);
+        }
+      }
+
+      const form = document.getElementById('checkout-form');
+      const submitBtn = document.getElementById('complete-order-btn');
+
+      if (form) {
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Processing Order...';
+          }
+
+          const customerName = (document.getElementById('billing-name')?.value || '').trim();
+          const customerEmail = (document.getElementById('billing-email')?.value || '').trim();
+
+          let newOrder = null;
+
+          try {
+            const existing = JSON.parse(localStorage.getItem('vinsearchus_orders') || '[]');
+            const orderId = `#${1025 + existing.length}`;
+            const formattedDate = new Date().toLocaleDateString('en-US', {
+              month: 'short',
+              day: 'numeric',
+              year: 'numeric'
+            });
+
+            newOrder = {
+              id: orderId,
+              vin: vehicle.vin,
+              vehicle: vehicle.title,
+              plan: selectedPlan.label,
+              price: selectedPlan.price,
+              status: 'Completed',
+              date: formattedDate
+            };
+
+            existing.push(newOrder);
+            localStorage.setItem('vinsearchus_orders', JSON.stringify(existing));
+          } catch (err) {
+            console.error('Order save error:', err);
+          }
+
+          if (newOrder) {
+            await saveOrderToDB(newOrder, customerName, customerEmail);
+          }
+
+          window.location.href = `dashboard.html?payment=on&plan=${encodeURIComponent(selectedPlan.label.toLowerCase())}`;
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
