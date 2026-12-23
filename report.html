@@ -460,28 +460,51 @@
           const year = String(decoded.model_year || '').trim();
           const make = String(decoded.make || '').trim();
           const model = String(decoded.model || '').trim();
+          const trim = String(decoded.trim || '').trim();
+
+          const disp = String(decoded.displacement_l || '').trim();
           const cyl = String(decoded.engine_cyl || '').trim();
-          const engine = cyl ? `${cyl}-Cylinder` : '';
+          const engineModel = String(decoded.engine_model || '').trim();
+          const engine = [
+            disp ? `${disp}L` : '',
+            cyl ? `${cyl}-Cylinder` : '',
+          ].filter(Boolean).join(' ') || engineModel;
 
           applyVehicle({
             vin: activeVin,
             year,
             make,
             model,
-            title: [year, make, model].filter(Boolean).join(' ').trim(),
+            title: [year, make, model, trim].filter(Boolean).join(' ').trim(),
             engine,
-            transmission: '',
+            transmission: String(decoded.transmission || '').trim(),
             driveType: String(decoded.drive_type || '').trim(),
             fuelType: String(decoded.fuel_type || '').trim(),
           });
 
+          const plant = [
+            decoded.plant_city,
+            decoded.plant_state,
+            decoded.plant_country,
+          ].map((x) => String(x || '').trim()).filter(Boolean).join(', ');
+
+          const doorsGvwr = [
+            decoded.doors ? `${String(decoded.doors).trim()} doors` : '',
+            String(decoded.gvwr || '').trim(),
+          ].filter(Boolean).join(' / ');
+
+          const safetyTech = [
+            String(decoded.abs || '').trim(),
+            String(decoded.esc || '').trim(),
+          ].filter(Boolean).join(' / ');
+
           setText('spec-make-model', [make, model].filter(Boolean).join(' '));
-          setText('spec-year-trim', year);
+          setText('spec-year-trim', [year, trim].filter(Boolean).join(' '));
           setText('spec-body', decoded.body_class);
           setText('spec-type', decoded.vehicle_type);
-          setText('spec-plant', decoded.plant_country);
-          setText('spec-doors-gvwr', '');
-          setText('spec-safety-tech', '');
+          setText('spec-plant', plant || decoded.plant_country);
+          setText('spec-doors-gvwr', doorsGvwr);
+          setText('spec-safety-tech', safetyTech);
 
           if (!make || !model || !year) {
             renderRecalls([]);
