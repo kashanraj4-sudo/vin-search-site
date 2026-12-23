@@ -238,8 +238,10 @@
 
   <script>
     (function () {
+      const WP_VIN_API = 'https://tidy-plum-lemur-00.hostingersite.com/wp-json/vin/v1/report';
       const params = new URLSearchParams(window.location.search);
       const urlVin = (params.get('vin') || '').trim().toUpperCase().replace(/[^A-HJ-NPR-Z0-9]/g, '');
+      const forceRefresh = params.get('refresh') === '1';
 
       const setText = (id, val, fallback = 'Not available') => {
         const el = document.getElementById(id);
@@ -306,7 +308,6 @@
           return;
         }
 
-        // Title Status & Brands
         const status = report.title_status || 'Unknown';
         setText('kpi-title-status', status);
         const badge = document.getElementById('title-status-badge');
@@ -339,14 +340,12 @@
           }
         }
 
-        // Market Valuation
         const mv = report.market_value || {};
         setText('val-trade-in', mv.trade_in, '—');
         setText('val-private-party', mv.private_party, '—');
         setText('val-dealer-retail', mv.dealer_retail, '—');
         if (mv.note) setText('val-note', mv.note);
 
-        // Salvage / Auction Photos
         const photos = Array.isArray(report.auction_photos) ? report.auction_photos : [];
         const photosBox = document.getElementById('photos-container');
         if (photosBox) {
@@ -441,73 +440,73 @@
       setText('report-vin', activeVin);
       setText('report-id', `VS-${activeVin.slice(-4)}-2026`);
 
-      // Fetch vehicle report (cached in WordPress MySQL) from WordPress REST API
-      const WP_VIN_API = 'https://tidy-plum-lemur-00.hostingersite.com/wp-json/vin/v1/report';
-      fetch(`${WP_VIN_API}?vin=${encodeURIComponent(activeVin)}`)
+      const endpoint = `${WP_VIN_API}?vin=${encodeURIComponent(activeVin)}${forceRefresh ? '&refresh=1' : ''}`;
+
+      fetch(endpoint)
         .then((r) => (r.ok ? r.json() : null))
-        .then((data) => {
+        .then(async (data) => {
           if (!data) {
             renderPremiumData(null);
+            setText('api-status', 'Could not load WordPress VIN report');
             return;
           }
+
           renderPremiumData({
             source: data.provider_name || 'wordpress',
             report: data,
           });
-        })
-        .catch(() => renderPremiumData(null));
 
-      // Fetch free NHTSA data
-      fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${activeVin}?format=json`)
-        .then((r) => r.json())
-        .then(async (data) => {
-          const car = data?.Results?.[0] || {};
-          const year = (car.ModelYear || '').trim();
-          const make = (car.Make || '').trim();
-          const model = (car.Model || '').trim();
-          const engine = [
-            car.DisplacementL ? `${car.DisplacementL}L` : '',
-            car.EngineCylinders ? `${car.EngineCylinders}-Cylinder` : ''
-          ].filter(Boolean).join(' ') || (car.EngineModel || '').trim();
+          const decoded = data?.raw_meta?.decoded || {};
+          const year = String(decoded.model_year || '').trim();
+          const make = String(decoded.make || '').trim();
+          const model = String(decoded.model || '').trim();
+          const cyl = String(decoded.engine_cyl || '').trim();
+          const engine = cyl ? `${cyl}-Cylinder` : '';
 
           applyVehicle({
             vin: activeVin,
             year,
             make,
             model,
-            title: [year, make, model, (car.Trim || '').trim()].filter(Boolean).join(' ').trim(),
+            title: [year, make, model].filter(Boolean).join(' ').trim(),
             engine,
-            transmission: (car.TransmissionStyle || '').trim(),
-            driveType: (car.DriveType || '').trim(),
-            fuelType: (car.FuelTypePrimary || '').trim()
+            transmission: '',
+            driveType: String(decoded.drive_type || '').trim(),
+            fuelType: String(decoded.fuel_type || '').trim(),
           });
 
           setText('spec-make-model', [make, model].filter(Boolean).join(' '));
-          setText('spec-year-trim', [year, (car.Trim || '').trim()].filter(Boolean).join(' '));
-          setText('spec-body', car.BodyClass);
-          setText('spec-type', car.VehicleType);
-          setText('spec-plant', [car.PlantCity, car.PlantState, car.PlantCountry].filter(Boolean).join(', '));
-          setText('spec-doors-gvwr', [car.Doors ? `${car.Doors} doors` : '', car.GVWR].filter(Boolean).join(' / '));
-          setText('spec-safety-tech', [car.ABS, car.ESC].filter(Boolean).join(' / '));
+          setText('spec-year-trim', year);
+          setText('spec-body', decoded.body_class);
+          setText('spec-type', decoded.vehicle_type);
+          setText('spec-plant', decoded.plant_country);
+          setText('spec-doors-gvwr', '');
+          setText('spec-safety-tech', '');
 
           if (!make || !model || !year) {
-            setText('api-status', 'Decoded VIN (recalls/complaints need year, make, model)');
+            renderRecalls([]);
+            renderComplaints([]);
+            setText('api-status', data.cached ? 'Cached WordPress report loaded' : 'Live WordPress report loaded');
             return;
           }
 
           const q = `make=${encodeURIComponent(make)}&model=${encodeURIComponent(model)}&modelYear=${encodeURIComponent(year)}`;
           const [recRes, cmpRes] = await Promise.allSettled([
             fetch(`https://api.nhtsa.gov/recalls/recallsByVehicle?${q}`).then((r) => r.json()),
-            fetch(`https://api.nhtsa.gov/complaints/complaintsByVehicle?${q}`).then((r) => r.json())
+            fetch(`https://api.nhtsa.gov/complaints/complaintsByVehicle?${q}`).then((r) => r.json()),
           ]);
 
           renderRecalls(recRes.status === 'fulfilled' ? recRes.value?.results : []);
           renderComplaints(cmpRes.status === 'fulfilled' ? cmpRes.value?.results : []);
-          setText('api-status', 'Live NHTSA vPIC + Recalls + Complaints loaded');
+          setText(
+            'api-status',
+            data.cached ? 'WordPress cache + NHTSA recalls/complaints loaded' : 'Fresh WordPress decode + NHTSA recalls/complaints loaded'
+          );
         })
         .catch((err) => {
-          console.error('Report decode error:', err);
-          setText('api-status', 'Could not load all live feeds');
+          console.error('Report load error:', err);
+          renderPremiumData(null);
+          setText('api-status', 'Could not load live report');
         });
     })();
   </script>
